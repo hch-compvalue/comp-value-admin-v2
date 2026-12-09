@@ -6,6 +6,7 @@ import FreeBoardView from '@/pages/board/freeBoard/View'
 import FreeBoardUpdate from '@/pages/board/freeBoard/Update'
 import Register from '@/pages/board/freeBoard/Register'
 import TransactionOverview from '@/pages/transaction/TransactionOverview'
+import WatchList from '@/pages/transaction/WatchList'
 import AbroadCompValue from '@/pages/trade/AbroadCompValue'
 import RecommendProfileSettings from '@/pages/trade/RecommendProfileSettings'
 import SellRecordHistory from '@/pages/trade/SellRecordHistory'
@@ -103,6 +104,7 @@ const routes = {
             <MarketProvider storageKey="portfolio">
                 <SubTabPage basePath={PORTFOLIO_PATH} section={SECTIONS[1]} label='포트폴리오' toolbar={<MarketToggle />} tabs={[
                     { key: SUB_TAB.HOLDINGS, label: '보유종목', element: <TransactionOverview /> },
+                    { key: SUB_TAB.WATCHLIST, label: '찜한 종목', element: <WatchList /> },
                     { key: SUB_TAB.SELL_RECORD, label: '매도기록', element: <MarketSwitch us={<SellRecordHistory />} kr={<KrSellRecordHistory />} /> },
                 ]} />
             </MarketProvider>

@@ -9,6 +9,9 @@ import { STOCK_ANALYSIS_PATH, SUB_TAB } from '@/config/menuPaths';
 import PageTitle from '@/component/common/display/PageTitle';
 import DailyPicksHelpModal from '@/component/common/display/DailyPicksHelpModal';
 import CompanyValueResultModal from '@/pages/trade/popup/CompanyValueResultModal';
+import Toast from '@/component/common/display/Toast';
+import WatchStarButton from '@/pages/transaction/components/watch/WatchStarButton';
+import { useWatchToggle } from '@/pages/transaction/hooks/useWatchList';
 import { GRADE_STYLE } from '@/util/GradeStyleUtil';
 import { AlertTriangle } from 'lucide-react';
 import { PENDING_LABEL, PENDING_BADGE, PICK_TOP_N, PICK_RULES, KR_PICK_CAUTION, US_PICK_CAUTION, KR_PICK_EVIDENCE, US_PICK_EVIDENCE } from '@/util/ValidationGuide';
@@ -45,6 +48,9 @@ const valuationWarning = (row) => {
 // 가로 스크롤해도 어느 종목인지 보이게 심볼 열 고정
 const STICKY_CELL = 'sticky left-0 z-10';
 
+// 찜 실패 안내 표시 시간 (ms)
+const WATCH_TOAST_MS = 2500;
+
 /**
  * 오늘의 매수후보 (종목 발굴)
  * 자동 전수평가 후보를 가치점수 순위로 보여주고, 매달 상위 30에서 나눠 담는 규칙만 안내
@@ -70,6 +76,15 @@ const DailyPicks = () => {
     const [compValueData, setCompValueData] = useState({});
     const [valueLoadingSymbol, setValueLoadingSymbol] = useState(null);
     const valueInFlight = useRef(false);
+    const [watchMessage, setWatchMessage] = useState(null);
+    const { isWatched, isPending, toggle: toggleWatch } = useWatchToggle(market, setWatchMessage);
+
+    // 찜 실패 안내 자동 숨김
+    useEffect(() => {
+        if (!watchMessage) return;
+        const timer = setTimeout(() => setWatchMessage(null), WATCH_TOAST_MS);
+        return () => clearTimeout(timer);
+    }, [watchMessage]);
 
     const fetchData = useCallback(async () => {
         setLoading(true);
@@ -174,7 +189,7 @@ const DailyPicks = () => {
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-3">
                 <div className="text-sm text-slate-500 dark:text-slate-400">
-                    후보 {rows.length}종목{baseDate && ` · 평가 기준일 ${baseDate}`} · {isKr ? '평일 17:30 갱신 (가격은 전 거래일 종가)' : '매일 오전 10시 갱신'} · 행을 누르면 기업가치 계산
+                    후보 {rows.length}종목{baseDate && ` · 평가 기준일 ${baseDate}`} · {isKr ? '평일 17:30 갱신 (가격은 전 거래일 종가)' : '매일 오전 10시 갱신'} · 행을 누르면 기업가치 계산 · ☆ 찜하기
                     {valueLoadingSymbol && <span className="ml-2 text-blue-600 dark:text-blue-400">({valueLoadingSymbol} 계산 중…)</span>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -246,7 +261,16 @@ const DailyPicks = () => {
                                             ? <span className="inline-flex min-w-[2rem] justify-center px-1.5 py-0.5 rounded bg-blue-600 text-white text-xs font-bold" title={`상위 ${PICK_TOP_N}`}>{rank}</span>
                                             : <span className="text-slate-400">{rank ?? '-'}</span>}
                                     </td>
-                                    <td className={`px-4 py-2.5 font-semibold text-slate-900 dark:text-white ${STICKY_CELL} bg-white group-hover:bg-slate-50 dark:bg-slate-900 dark:group-hover:bg-slate-800`}>{r.symbol}</td>
+                                    <td className={`px-4 py-2.5 font-semibold text-slate-900 dark:text-white ${STICKY_CELL} bg-white group-hover:bg-slate-50 dark:bg-slate-900 dark:group-hover:bg-slate-800`}>
+                                        <div className="flex items-center gap-1.5">
+                                            <WatchStarButton
+                                                watched={isWatched(r.symbol)}
+                                                pending={isPending(r.symbol)}
+                                                onToggle={() => toggleWatch({ symbol: r.symbol, companyName: r.companyName, price: r.currentPrice })}
+                                            />
+                                            {r.symbol}
+                                        </div>
+                                    </td>
                                     <td className="px-4 py-2.5 text-slate-700 dark:text-slate-200">
                                         <div className="flex items-center gap-1.5">
                                             <span className="max-w-[200px] truncate">{r.companyName || '-'}</span>
@@ -276,6 +300,7 @@ const DailyPicks = () => {
                 onClose={() => setShowValueModal(false)}
                 data={compValueData}
             />
+            <Toast message={watchMessage} />
         </div>
     );
 };

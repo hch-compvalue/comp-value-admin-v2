@@ -16,6 +16,7 @@ export const SUB_TAB = {
     SEARCH: 'search',
     EVALUATE: 'evaluate',
     HOLDINGS: 'holdings',
+    WATCHLIST: 'watch',
     SELL_RECORD: 'sell-record',
     MONITOR_SERVICES: 'services',
     MONITOR_PODS: 'pods',

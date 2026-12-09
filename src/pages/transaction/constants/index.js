@@ -54,3 +54,15 @@ export const INITIAL_NEW_ROW = {
     targetPriceSync: false,
     rmk: '',
 };
+
+/**
+ * 찜한 종목 테이블 컬럼 (components/watch/WatchTable.jsx 셀 렌더러 key 와 1:1)
+ */
+export const WATCH_COLUMNS = [
+    { key: 'symbol', label: '종목', width: 'w-52', align: 'left' },
+    { key: 'addedAt', label: '찜한 날', width: 'w-28', align: 'left' },
+    { key: 'price', label: '찜할 때 → 현재가', width: 'w-56', align: 'right' },
+    { key: 'rank', label: '순위', width: 'w-20', align: 'center' },
+    { key: 'memo', label: '메모', width: 'w-64', align: 'left' },
+    { key: 'actions', label: '', width: 'w-20', align: 'center' },
+];

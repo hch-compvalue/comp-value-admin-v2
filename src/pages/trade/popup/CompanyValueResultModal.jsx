@@ -12,6 +12,8 @@ import { useMarket, usePriceFormatter } from '@/context/MarketContext';
 import { MARKET } from '@/util/MarketUtil';
 import { SignalDot } from '@/util/SignalStyleUtil';
 import { AlertTriangle } from 'lucide-react';
+import WatchStarButton from '@/pages/transaction/components/watch/WatchStarButton';
+import { useWatchToggle } from '@/pages/transaction/hooks/useWatchList';
 
 // 투자판정 배너 스타일 (색각이상 친화: 파랑/노랑/회색) — DailyPicks SIGNAL_STYLE과 동일 팔레트
 const SIGNAL_BANNER_STYLE = {
@@ -20,6 +22,10 @@ const SIGNAL_BANNER_STYLE = {
     '관망': 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-600 dark:bg-slate-700/30 dark:text-slate-300',
 };
 
+// 찜할 때 가격으로 쓸 현재가 키 (usePriceMetrics 와 같은 순서)
+const PRICE_KEYS = ['currentPrice', 'price', 'close', '현재가격', '현재가', '종가'];
+const TOAST_Z = 'z-[150]';
+
 /**
  * 기업가치 계산 결과 모달 컴포넌트
  */
@@ -27,6 +33,7 @@ const CompanyValueResultModal = ({ isOpen, onClose, data, fromInvestmentDetail =
     const { market } = useMarket();
     const popupRef = useRef(null);
     const [toast, setToast] = useState(null);
+    const watch = useWatchToggle(market, setToast, { enabled: isOpen });   // 닫혀 있으면 찜 목록 조회 안 함
     const [overlays, setOverlays] = useState({
         guide: false,
         detail: false,
@@ -201,6 +208,14 @@ const CompanyValueResultModal = ({ isOpen, onClose, data, fromInvestmentDetail =
                     onClose={onClose}
                     onOpenCompanyInfo={handleOpenCompanyInfo}
                     symbol={symbol}
+                    watchStar={symbol && (
+                        <WatchStarButton
+                            size="md"
+                            watched={watch.isWatched(symbol)}
+                            pending={watch.isPending(symbol)}
+                            onToggle={() => watch.toggle({ symbol, companyName, price: toNumber(getValDeep(data, PRICE_KEYS)) })}
+                        />
+                    )}
                 />
                 <ModalContent
                     data={data}
@@ -265,8 +280,8 @@ const CompanyValueResultModal = ({ isOpen, onClose, data, fromInvestmentDetail =
                 zIndex={140}
             />
 
-            {/* Toast 알림 */}
-            <Toast message={toast} />
+            {/* Toast 알림 — 모달(z-110) 위에 보이게 */}
+            <Toast message={toast} zIndex={TOAST_Z} />
         </>
     );
 };
@@ -274,9 +289,9 @@ const CompanyValueResultModal = ({ isOpen, onClose, data, fromInvestmentDetail =
 /**
  * 모달 헤더
  */
-const ModalHeader = ({ onClose, onOpenCompanyInfo, symbol }) => (
+const ModalHeader = ({ onClose, onOpenCompanyInfo, symbol, watchStar }) => (
     <div className="sticky top-0 flex items-center justify-between px-4 py-3 border-b bg-white z-10 dark:bg-slate-800 dark:border-slate-700">
-        <h2 className="text-lg font-semibold dark:text-white">기업가치 계산 결과</h2>
+        <h2 className="flex items-center gap-1.5 text-lg font-semibold dark:text-white">{watchStar}기업가치 계산 결과</h2>
         <div className="flex items-center gap-2">
             {symbol && (
                 <button
