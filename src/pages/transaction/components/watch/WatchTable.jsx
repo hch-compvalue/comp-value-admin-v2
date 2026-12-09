@@ -5,6 +5,7 @@ import { WATCH_COLUMNS } from '../../constants';
 import { fmtDate } from '../../utils/formatters';
 import { toneOf, fmtSignedPct } from '../holdings/tone';
 import { calcChangePct, classifyRank, elapsedDays, elapsedLabel, parseWatchDate, toValidPrice, RANK_KIND } from '../../utils/watchModel';
+import StalePriceTag from '../StalePriceTag';
 import WatchMemoEditor from './WatchMemoEditor';
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' };
@@ -51,6 +52,7 @@ function PriceCell({ item, ctx }) {
             <span className="text-slate-400 dark:text-slate-500">{priceText(item.addPrice, ctx.market)}</span>
             <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">→</span>
             <span className="font-medium text-slate-800 dark:text-slate-100">{priceText(current, ctx.market)}</span>
+            {current != null && ctx.staleSymbols?.has(upper(item.symbol)) && <StalePriceTag />}
             {pct != null && (
                 <span className={`min-w-16 rounded-md px-1.5 py-0.5 text-center text-xs font-semibold ${toneOf(pct).pill}`}>{fmtSignedPct(pct)}</span>
             )}
@@ -103,7 +105,7 @@ const CELLS = {
 
 /**
  * 찜한 종목 테이블 — 보유종목 표처럼 좁은 화면은 가로 스크롤 + 종목 열 고정
- * @param ctx { market, prices, rankInfo, heldSymbols, analyzingSymbol, onAnalyze, onRemove, onSaveMemo }
+ * @param ctx { market, prices, staleSymbols, rankInfo, heldSymbols, analyzingSymbol, onAnalyze, onRemove, onSaveMemo }
  */
 export default function WatchTable({ items, ctx, emptyMessage }) {
     return (

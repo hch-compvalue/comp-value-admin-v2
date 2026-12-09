@@ -3,6 +3,7 @@ import { fmtMoney, fmtDate } from '../../utils/formatters';
 import { CHECK_INTERVAL_MONTHS } from '@/util/TradingRule';
 import { PICK_TOP_N } from '@/util/ValidationGuide';
 import { toneOf, fmtSignedPct, PCT_DIGITS } from './tone';
+import StalePriceTag from '../StalePriceTag';
 
 const FULL_PROGRESS = 100;
 const clampPct = (v) => Math.max(0, Math.min(FULL_PROGRESS, v));
@@ -115,6 +116,7 @@ export function CurPriceCell({ m, ctx }) {
     return (
         <span className="inline-flex items-baseline gap-2">
             {m.kind !== 'lot' && <DayChange pct={m.dayChangePct} />}
+            {m.kind !== 'lot' && m.priceStale && <StalePriceTag />}
             <Money usd={m.curPrice} ctx={ctx} />
         </span>
     );

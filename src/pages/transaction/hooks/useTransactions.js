@@ -12,12 +12,12 @@ import {
 import { sortRowsBySymbolAndDate } from '../utils/sorting';
 import { INITIAL_NEW_ROW } from '../constants';
 
-// 심볼 → {currentPrice, previousClose} 보존 맵 생성
+// 심볼 → {currentPrice, previousClose, priceLive} 보존 맵 생성
 function buildPrevPriceMap(rows) {
     return new Map(
         rows.map((r) => [
             String(r.symbol || '').toUpperCase(),
-            { currentPrice: r.currentPrice, previousClose: r.previousClose },
+            { currentPrice: r.currentPrice, previousClose: r.previousClose, priceLive: r.priceLive },
         ])
     );
 }
@@ -28,7 +28,7 @@ function mergePreservedPrices(r, prevPriceBySym) {
     if (!prev) return r;
     const cp = prev.currentPrice;
     if (cp === undefined || cp === null || cp === '') return r;
-    return { ...r, currentPrice: cp, previousClose: prev.previousClose };
+    return { ...r, currentPrice: cp, previousClose: prev.previousClose, priceLive: prev.priceLive };
 }
 
 /**
@@ -213,6 +213,7 @@ export function useTransactions(openAlert = (msg) => alert(msg), market = 'US') 
                     ...r,
                     currentPrice: Number(hit.currentPrice),
                     previousClose: hit.previousClose != null ? Number(hit.previousClose) : r.previousClose,
+                    priceLive: hit.live ?? null,   // 국내 false = 저장 종가 대체, 미국 null
                 };
             })
         );

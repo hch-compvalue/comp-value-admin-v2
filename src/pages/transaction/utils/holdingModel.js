@@ -27,10 +27,10 @@ export function calcDayChangePct(cur, prevClose) {
  * 행 표시 모델 — 개별 매수 건과 종목 합계를 같은 셀 렌더러로 그리기 위한 공통 형태
  * kind: 'single'(단일 매수) | 'group'(종목 합계) | 'lot'(그룹 안 개별 매수)
  */
-function buildModel({ kind, key, symbol, companyName, qty, buyPrice, curPrice, prevClose, buyAmount, evalAmount, targetPrice, buyDate, holdFrom = buyDate, rmk, source, lotCount = 0, lotIndex = 0 }) {
+function buildModel({ kind, key, symbol, companyName, qty, buyPrice, curPrice, prevClose, buyAmount, evalAmount, targetPrice, buyDate, holdFrom = buyDate, rmk, source, lotCount = 0, lotIndex = 0, priceStale = false }) {
     const pnl = evalAmount - buyAmount;
     return {
-        kind, key, symbol, companyName, qty, buyPrice, curPrice, buyAmount, evalAmount, targetPrice, buyDate, rmk, source, lotCount, lotIndex,
+        kind, key, symbol, companyName, qty, buyPrice, curPrice, buyAmount, evalAmount, targetPrice, buyDate, rmk, source, lotCount, lotIndex, priceStale,
         pnl,
         pnlPct: buyAmount > 0 ? (pnl / buyAmount) * 100 : 0,
         dayChangePct: calcDayChangePct(curPrice, prevClose),
@@ -55,6 +55,7 @@ export function lotToModel(row, kind = 'single', lotIndex = 0) {
         buyPrice,
         curPrice,
         prevClose: toNum(row.previousClose),
+        priceStale: row.priceLive === false,
         buyAmount: buyPrice * qty,
         evalAmount: curPrice * qty,
         targetPrice: toNum(row.targetPrice),
@@ -76,6 +77,7 @@ export function groupToModel(group) {
         buyPrice: group.buyAvgUSD,
         curPrice: group.curUSD,
         prevClose: group.prevCloseUSD,
+        priceStale: group.priceStale,
         buyAmount: group.buySumUSD,
         evalAmount: group.curSumUSD,
         targetPrice: group.targetAvgUSD,

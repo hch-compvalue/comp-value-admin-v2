@@ -33,7 +33,7 @@ export default function WatchList() {
     const isKr = market === MARKET.KR;
     const { items, loading, error, isWatched, add, remove, updateMemo, reload } = useWatchList(market, { refresh: true });
     const symbols = useMemo(() => items.map((x) => String(x.symbol).toUpperCase()), [items]);
-    const { prices, refreshing, refresh } = useWatchPrices(symbols, market);
+    const { prices, staleSymbols, refreshing, refresh } = useWatchPrices(symbols, market);
     const rankInfo = usePickRanks(market);
     const heldSymbols = useHeldSymbols(market);
     const [alertConfig, setAlertConfig] = useState(CLOSED_ALERT);
@@ -96,7 +96,7 @@ export default function WatchList() {
     };
 
     const ctx = {
-        market, prices, rankInfo, heldSymbols, analyzingSymbol,
+        market, prices, staleSymbols, rankInfo, heldSymbols, analyzingSymbol,
         onAnalyze: handleAnalyze, onRemove: handleRemove, onSaveMemo: handleSaveMemo,
     };
 

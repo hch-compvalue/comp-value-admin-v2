@@ -115,6 +115,9 @@ function createGroupTotalRow(slice, sym, end, n, rows, currentFxRate) {
     // 그룹 내 동기화 상태: 하나라도 sync=true면 그룹도 sync
     const targetPriceSync = slice.some(r => r.targetPriceSync);
 
+    // 현재가가 저장 종가 대체인지 (같은 종목이라 한 행이라도 false면 그룹도)
+    const priceStale = slice.some(r => r.priceLive === false);
+
     return {
         __type: 'groupTotal',
         symbol: sym,
@@ -127,6 +130,7 @@ function createGroupTotalRow(slice, sym, end, n, rows, currentFxRate) {
         buyAvgUSD,
         curUSD,
         prevCloseUSD,
+        priceStale,
         targetAvgUSD,
         targetPriceSync,
         buyExchangeRateAtTrade: buyExchangeRateAvg,
