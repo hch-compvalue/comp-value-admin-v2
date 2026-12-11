@@ -76,7 +76,6 @@ function App() {
     <Routes>
       {/* 레이아웃 없이 렌더링되는 팝업 페이지 */}
       <Route path="/member/logstream" element={<PrivateRoute children={<LogStreamViewer sourceKey="app" />} />} />
-      <Route path="/member/ml-logstream" element={<PrivateRoute children={<LogStreamViewer sourceKey="ml" />} />} />
       <Route path="/member/cointrade-logstream" element={<PrivateRoute children={<LogStreamViewer sourceKey="cointrade" />} />} />
 
       {/* 일반 페이지들 (레이아웃 포함) */}

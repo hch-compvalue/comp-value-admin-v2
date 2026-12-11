@@ -29,10 +29,7 @@ export default function MyProfile() {
     // App 로그 관리 모달 상태
     const [showLogModal, setShowLogModal] = useState(false);
 
-    // ML 로그 관리 모달 상태
-    const [showMlLogModal, setShowMlLogModal] = useState(false);
-
-    // 코인 자동매매 로그 관리 모달 상태
+    // 자동매매(코인·주식) 로그 관리 모달 상태
     const [showCointradeLogModal, setShowCointradeLogModal] = useState(false);
 
     const openAlert = (message, onAfterClose = null) => {
@@ -138,10 +135,6 @@ export default function MyProfile() {
 
     const handleOpenLogManagement = () => {
         setShowLogModal(true);
-    };
-
-    const handleOpenMlLogManagement = () => {
-        setShowMlLogModal(true);
     };
 
     const handleOpenCointradeLogManagement = () => {
@@ -307,26 +300,6 @@ export default function MyProfile() {
                             </button>
 
                             <button
-                                onClick={handleOpenMlLogManagement}
-                                className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-slate-700/50 dark:hover:bg-slate-700 rounded-lg transition-colors group"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-white ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-600 rounded-full flex items-center justify-center">
-                                        <svg className="w-5 h-5 text-slate-600 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                                        </svg>
-                                    </div>
-                                    <div className="text-left">
-                                        <div className="font-medium text-slate-900 dark:text-white">주식 예측 프로그램 로그</div>
-                                        <div className="text-xs text-slate-500 dark:text-slate-400">ML 프로그램의 로그를 조회하고 추적합니다</div>
-                                    </div>
-                                </div>
-                                <svg className="w-5 h-5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-
-                            <button
                                 onClick={handleOpenCointradeLogManagement}
                                 className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 dark:bg-slate-700/50 dark:hover:bg-slate-700 rounded-lg transition-colors group"
                             >
@@ -337,8 +310,8 @@ export default function MyProfile() {
                                         </svg>
                                     </div>
                                     <div className="text-left">
-                                        <div className="font-medium text-slate-900 dark:text-white">코인 자동매매 프로그램 로그</div>
-                                        <div className="text-xs text-slate-500 dark:text-slate-400">코인 자동매매 프로그램의 로그를 조회하고 추적합니다</div>
+                                        <div className="font-medium text-slate-900 dark:text-white">자동매매 프로그램 로그 (코인·주식)</div>
+                                        <div className="text-xs text-slate-500 dark:text-slate-400">trader-service의 코인·주식 자동매매 로그를 조회하고 추적합니다</div>
                                     </div>
                                 </div>
                                 <svg className="w-5 h-5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -447,25 +420,11 @@ export default function MyProfile() {
                 theme="green"
             />
 
-            {/* ML 로그 관리 모달 */}
-            <CommonLogManagementModal
-                isOpen={showMlLogModal}
-                onClose={() => setShowMlLogModal(false)}
-                title="주식 예측 프로그램 로그 관리"
-                apiEndpoints={{
-                    list: '/dart/ml/logs',
-                    content: (filename) => `/dart/ml/logs/${filename}`
-                }}
-                streamUrl="/member/ml-logstream"
-                windowName="ML_Log_Stream"
-                theme="indigo"
-            />
-
-            {/* 코인 자동매매 로그 관리 모달 */}
+            {/* 자동매매(trader-service, 코인·주식) 로그 관리 모달 */}
             <CommonLogManagementModal
                 isOpen={showCointradeLogModal}
                 onClose={() => setShowCointradeLogModal(false)}
-                title="코인 자동매매 프로그램 로그 관리"
+                title="자동매매 프로그램 로그 관리 (코인·주식)"
                 apiEndpoints={{
                     list: '/dart/api/cointrade/log/logs',
                     content: (filename) => `/dart/api/cointrade/log/logs/${filename}`
