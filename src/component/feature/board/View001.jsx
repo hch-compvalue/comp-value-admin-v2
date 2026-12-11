@@ -10,6 +10,7 @@ import 'prismjs/components/prism-json';
 import 'prismjs/themes/prism-tomorrow.css';
 
 import Button from '@/component/common/button/Button';
+import { toBoardViewHtml } from './boardViewHtml';
 import CommentSection from '@/component/feature/board/comment/CommentSection';
 
 function View001({
@@ -242,12 +243,7 @@ function View001({
                     <div className="prose prose-slate max-w-none dark:prose-invert">
                         <div
                             className="tiptap-view-content leading-relaxed break-words"
-                            dangerouslySetInnerHTML={{
-                                __html: (boardData.content || '')
-                                    .replace(/<\/p>\s*<p[^>]*>/gi, '<br>')
-                                    .replace(/^<p[^>]*>/, '')
-                                    .replace(/<\/p>$/, '')
-                            }}
+                            dangerouslySetInnerHTML={{ __html: toBoardViewHtml(boardData.content) }}
                         />
                     </div>
                 </div>
